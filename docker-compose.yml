@@ -1,0 +1,41 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3005:3000"
+    environment:
+      - PORT=3000
+      - MONGODB_URI=mongodb://mongo:27017/stream_mvp
+      - LIVEKIT_API_URL=wss://shopla-hs1ye27s.livekit.cloud
+      - LIVEKIT_API_KEY=APIdwPdvKUL85Lp
+      - LIVEKIT_API_SECRET=VOabiKCE2Yv0B78ONV0qtBza6aQADFn8awe3hIFeGmI
+      - JWT_SECRET=supersecret123
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "3008:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=https://livechat.logistic.org.uz/api
+      - NEXT_PUBLIC_LIVEKIT_URL=wss://shopla-hs1ye27s.livekit.cloud
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:6
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
